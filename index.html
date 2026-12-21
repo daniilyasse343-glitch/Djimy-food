@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJIMY FOOD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;background:#080808;border-bottom:2px solid #c9a33b}
+header h1{color:#d7b34c;font-size:34px;margin:10px}
+header p{letter-spacing:3px;color:#ddd}
+main{max-width:750px;margin:auto;padding:20px}
+h2{text-align:center;color:#e0bd58}
+.info{text-align:center;line-height:2;color:#ddd}
+.item{display:grid;grid-template-columns:1fr 75px 1fr;gap:8px;align-items:center;padding:15px 5px;border-bottom:1px solid #555;text-align:center}
+.item strong{color:#e7c45c}
+.qty{width:55px;padding:8px;border-radius:7px;text-align:center}
+button{background:#d5b34f;color:#111;border:0;padding:14px 20px;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #aaa;background:#222;color:white}
+form{margin-top:25px}
+.total{text-align:center;font-size:22px;color:#e7c45c;padding:20px}
+footer{text-align:center;padding:25px;color:#bbb}
+a{color:#e7c45c}
+</style>
+</head>
+<body>
+<header>
+<h1>DJIMY FOOD</h1>
+<p>LE GOÛT AVANT TOUT</p>
+<div>★ ★ ★ MADE WITH LOVE ★ ★ ★</div>
+</header>
+<main>
+<div class="info">
+<p>مرحبا بيكم في DJIMY FOOD ❤️</p>
+<p>حديقة الشهداء، خير الدين، مستغانم</p>
+<p>0795 31 94 34</p>
+<p id="status"></p>
+</div>
+<h2>MENU DJIMY</h2>
+<div id="menu"></div>
+<div class="total">المجموع: <span id="total">0</span> DA</div>
+<form id="order">
+<h2>اطلب الآن</h2>
+<input id="name" placeholder="الاسم واللقب" required>
+<input id="phone" placeholder="رقم الهاتف" required>
+<select id="delivery">
+<option value="pickup">استلام من المحل</option>
+<option value="delivery">التوصيل</option>
+</select>
+<input id="address" placeholder="عنوان التوصيل">
+<textarea id="note" placeholder="ملاحظة إضافية (اختياري)"></textarea>
+<button type="submit" style="width:100%">إرسال الطلب عبر واتساب</button>
+</form>
+</main>
+<footer>
+<p>DJIMY FOOD — LE GOÛT AVANT TOUT</p>
+<p>TikTok: @djameldani__27</p>
+<p>Facebook: danidjamel27</p>
+</footer>
+<script>
+const products=[
+["Mhadjeb Normal","محاجب عادية",50],
+["Mhadjeb Fromage","محاجب فرماج",50],
+["Mhadjeb 2 Fromages","محاجب 2 فرماج",70],
+["Mhadjeb 3 Fromages","محاجب 3 فرماج",90],
+["Mhadjeb Camembert","محاجب كامامبير",100],
+["Mhadjeb Spécial","محاجب سبيسيال",120],
+["Mhadjeb Djimy","محاجب جيمي",200]
+];
+const menu=document.getElementById("menu");
+products.forEach((p,i)=>{
+menu.innerHTML+=`<div class="item"><span dir="ltr">${p[0]}</span><strong>${p[2]} DA</strong><span>${p[1]} <input class="qty" type="number" min="0" value="0" data-index="${i}"></span></div>`;
+});
+function total(){
+let sum=0,count=0;
+document.querySelectorAll(".qty").forEach(q=>{
+let n=Math.max(0,Number(q.value)||0);
+sum+=n*products[q.dataset.index][2];count+=n;
+});
+document.getElementById("total").textContent=sum;
+return {sum,count};
+}
+document.addEventListener("input",e=>{if(e.target.classList.contains("qty"))total()});
+function status(){
+let d=new Date();
+let h=d.getHours();
+document.getElementById("status").textContent=(h>=10&&h<22)?"🟢 مفتوح الآن":"🔴 مغلق الآن";
+}
+status();setInterval(status,60000);
+document.getElementById("order").addEventListener("submit",e=>{
+e.preventDefault();
+let t=total();
+if(t.count===0){alert("اختار المنتجات أولاً");return;}
+let delivery=document.getElementById("delivery").value;
+if(delivery==="delivery"&&t.count<10){alert("التوصيل متاح ابتداءً من 10 حبات");return;}
+let msg="طلب جديد من DJIMY FOOD\n";
+products.forEach((p,i)=>{
+let n=Number(document.querySelectorAll(".qty")[i].value)||0;
+if(n)msg+=p[0]+" × "+n+" = "+(n*p[2])+" DA\n";
+});
+msg+="\nالاسم: "+name.value+"\nالهاتف: "+phone.value+"\n";
+msg+="طريقة الاستلام: "+(delivery==="delivery"?"توصيل":"من المحل")+"\n";
+msg+="العنوان: "+address.value+"\nملاحظة: "+note.value+"\nالمجموع: "+t.sum+" DA";
+window.open("https://wa.me/213795319434?text="+encodeURIComponent(msg),"_blank");
+});
+</script>
+</body>
+</html>
